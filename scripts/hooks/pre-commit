@@ -3,6 +3,8 @@
 # Enabled by: git config core.hooksPath scripts/hooks
 # The words are extended regular expressions, one per line, in .git/info/forbidden-patterns (local, never
 # committed). Without that file only the tests run.
+# Edmund's machine-wide secret scan runs first. A machine without it skips this line.
+if [ -x "$HOME/.config/git/hooks/pre-commit" ]; then "$HOME/.config/git/hooks/pre-commit" || exit 1; fi
 
 PATTERNS="$(git rev-parse --git-dir)/info/forbidden-patterns"
 if [ -s "$PATTERNS" ]; then

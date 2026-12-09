@@ -1,0 +1,5 @@
+#!/bin/sh
+# Edmund's machine-wide commit message check: no Co-Authored-By or tool attribution lines.
+# A machine without it accepts the message.
+[ -x "$HOME/.config/git/hooks/commit-msg" ] || exit 0
+exec "$HOME/.config/git/hooks/commit-msg" "$@"

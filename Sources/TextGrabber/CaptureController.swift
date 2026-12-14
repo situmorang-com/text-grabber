@@ -305,7 +305,10 @@ final class CaptureController {
                         pages.append(result.fragments)
                         structures.append(result.structure)
                         codes += result.codes
-                    } catch { failure = error }
+                    } catch {
+                        failure = error
+                        report += "recognition error: \(error.localizedDescription) (\((error as NSError).domain) \((error as NSError).code))\n"
+                    }
                 }
                 // A screen capture of a real window: swap in the app's own text where it lines up (emoji, symbols).
                 if let screenRect, pages.count == 1, Prefs.bool(Prefs.Key.exactText) {

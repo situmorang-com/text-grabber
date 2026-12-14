@@ -131,7 +131,13 @@ public enum Recognizer {
         }
 
         var pass = "accurate"
-        var fragments = try fragmentsOrNil(in: working, level: .accurate, options: options) ?? []
+        var fragments: [TextFragment]
+        do {
+            fragments = try firstPass(in: working, options: options)
+        } catch {
+            pass = "fast (the accurate model failed: \(error.localizedDescription))"
+            fragments = try fragmentsOrNil(in: working, level: .fast, options: options) ?? []
+        }
 
         // Small text reads much better enlarged. What matters is the height of the letters, not the size of
         // the image: on a real 1x window capture with 13 px lines, exact phrases went from 10 of 25 to 18 of 25 at 3x.
@@ -299,6 +305,17 @@ public enum Recognizer {
         guard (1...4).contains(count), start > text.startIndex, text[text.index(before: start)].isNumber,
               !text[..<start].contains(where: accented) else { return nil }
         return start..<text.endIndex
+    }
+
+    /// The accurate model now and then fails for one request (seen in a long-running app and under load, with
+    /// errors from the Neural Engine runtime) and works on the next: one more try after a short pause.
+    private static func firstPass(in image: CGImage, options: RecognitionOptions) throws -> [TextFragment] {
+        do {
+            return try fragmentsOrNil(in: image, level: .accurate, options: options) ?? []
+        } catch {
+            Thread.sleep(forTimeInterval: 0.3)
+            return try fragmentsOrNil(in: image, level: .accurate, options: options) ?? []
+        }
     }
 
     private static func fragmentsOrNil(in image: CGImage, level: VNRequestTextRecognitionLevel, options: RecognitionOptions,
